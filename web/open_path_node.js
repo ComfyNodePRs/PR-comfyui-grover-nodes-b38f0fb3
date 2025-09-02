@@ -121,47 +121,12 @@ app.registerExtension({
                                 (input) => input.name === "path"
                             );
                             if (pathInput && pathInput.link) {
-                                // If there's a connected input, get the value from the connected node
-                                const link = app.graph.links[pathInput.link];
-                                if (link) {
-                                    const originNode = app.graph.getNodeById(
-                                        link.origin_id
-                                    );
-                                    if (
-                                        originNode &&
-                                        originNode.outputs &&
-                                        originNode.outputs[link.origin_slot]
-                                    ) {
-                                        // Try to get the current value from the connected node
-                                        // This might be the last executed value or current widget value
-                                        const connectedWidget =
-                                            originNode.widgets?.find(
-                                                (w) =>
-                                                    w.name ===
-                                                        originNode.outputs[
-                                                            link.origin_slot
-                                                        ].name ||
-                                                    w.name === "text" ||
-                                                    w.name === "value" ||
-                                                    w.type === "STRING"
-                                            );
-                                        if (connectedWidget) {
-                                            return connectedWidget.value || "";
-                                        }
-                                        // Fallback: check if node has a computed value
-                                        if (
-                                            originNode.outputs[link.origin_slot]
-                                                .value !== undefined
-                                        ) {
-                                            return originNode.outputs[
-                                                link.origin_slot
-                                            ].value;
-                                        }
-                                    }
-                                }
+                                // If there's a connected input, we can't get dynamic values from frontend
+                                // Return empty string to let backend handle it via last executed path
+                                return "";
                             }
 
-                            // If no connected input or couldn't get value, check the path widget
+                            // If no connected input, check the manual path widget
                             const pathWidget = this.widgets.find(
                                 (w) => w.name === "path"
                             );
@@ -170,15 +135,9 @@ app.registerExtension({
 
                         const path = getCurrentPath();
 
-                        if (!path || path.trim() === "") {
-                            alert(
-                                "Please provide a path either by connecting an input or entering it manually!"
-                            );
-                            return;
-                        }
-
-                        // Open the path
-                        openPath(path.trim());
+                        // Always try to open the path, let the backend handle the logic
+                        // The backend will use the provided path or fall back to last executed path
+                        openPath(path);
                     },
                     { pressed: false }
                 );
@@ -230,57 +189,12 @@ app.registerExtension({
                                         (input) => input.name === "path"
                                     );
                                     if (pathInput && pathInput.link) {
-                                        // If there's a connected input, get the value from the connected node
-                                        const link =
-                                            app.graph.links[pathInput.link];
-                                        if (link) {
-                                            const originNode =
-                                                app.graph.getNodeById(
-                                                    link.origin_id
-                                                );
-                                            if (
-                                                originNode &&
-                                                originNode.outputs &&
-                                                originNode.outputs[
-                                                    link.origin_slot
-                                                ]
-                                            ) {
-                                                // Try to get the current value from the connected node
-                                                const connectedWidget =
-                                                    originNode.widgets?.find(
-                                                        (w) =>
-                                                            w.name ===
-                                                                originNode
-                                                                    .outputs[
-                                                                    link
-                                                                        .origin_slot
-                                                                ].name ||
-                                                            w.name === "text" ||
-                                                            w.name ===
-                                                                "value" ||
-                                                            w.type === "STRING"
-                                                    );
-                                                if (connectedWidget) {
-                                                    return (
-                                                        connectedWidget.value ||
-                                                        ""
-                                                    );
-                                                }
-                                                // Fallback: check if node has a computed value
-                                                if (
-                                                    originNode.outputs[
-                                                        link.origin_slot
-                                                    ].value !== undefined
-                                                ) {
-                                                    return originNode.outputs[
-                                                        link.origin_slot
-                                                    ].value;
-                                                }
-                                            }
-                                        }
+                                        // If there's a connected input, we can't get dynamic values from frontend
+                                        // Return empty string to let backend handle it via last executed path
+                                        return "";
                                     }
 
-                                    // If no connected input or couldn't get value, check the path widget
+                                    // If no connected input, check the manual path widget
                                     const pathWidget = this.widgets.find(
                                         (w) => w.name === "path"
                                     );
@@ -289,14 +203,9 @@ app.registerExtension({
 
                                 const path = getCurrentPath();
 
-                                if (!path || path.trim() === "") {
-                                    alert(
-                                        "Please provide a path either by connecting an input or entering it manually!"
-                                    );
-                                    return;
-                                }
-
-                                openPath(path.trim());
+                                // Always try to open the path, let the backend handle the logic
+                                // The backend will use the provided path or fall back to last executed path
+                                openPath(path);
                             },
                             { pressed: false }
                         );

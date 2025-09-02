@@ -12,6 +12,9 @@ class OpenPathNode:
     A ComfyUI node that takes a path string as input and provides a button to open it in the default file explorer.
     """
 
+    # Class variable to store last executed paths by node ID
+    _last_executed_paths = {}
+
     @classmethod
     def INPUT_TYPES(cls):
         return {
@@ -37,9 +40,44 @@ class OpenPathNode:
         # Ensure we have a valid string path
         if path is None:
             path = ""
-        return (str(path),)
 
-    @staticmethod
+        path_str = str(path)
+
+        # Store the last executed path for this node instance
+        # We'll use a combination of the path and current time as a simple ID
+        import time
+        node_key = f"{id(self)}_{int(time.time())}"
+        OpenPathNode._last_executed_paths[node_key] = path_str
+
+        # Also store with a simpler key based on the path content for lookup
+        if path_str:
+            OpenPathNode._last_executed_paths[f"path_{hash(path_str)}"] = path_str
+        return (path_str,)
+
+    @classmethod
+    def get_last_executed_path(cls, path_hint=""):
+        """Get the last executed path, optionally filtered by a hint"""
+        if not cls._last_executed_paths:
+            return None
+
+        # If we have a specific path hint, try to find it
+        if path_hint:
+            path_key = f"path_{hash(path_hint)}"
+            if path_key in cls._last_executed_paths:
+                return cls._last_executed_paths[path_key]
+
+        # Otherwise return the most recent one
+        # Get all non-hash keys (the timestamped ones)
+        timestamped_keys = [
+            k for k in cls._last_executed_paths.keys() if not k.startswith("path_")]
+        if timestamped_keys:
+            # Sort by timestamp (last part of the key) and get the most recent
+            latest_key = max(timestamped_keys,
+                             key=lambda x: int(x.split('_')[-1]))
+            return cls._last_executed_paths[latest_key]
+
+        return None    @ staticmethod
+
     def open_file_explorer(path):
         """Open the given path in the default file explorer"""
         try:
@@ -118,10 +156,18 @@ async def open_path_endpoint(request):
         data = await request.json()
         path = data.get("path", "")
 
-        if not path:
-            return web.json_response({"success": False, "error": "No path provided"})
+        # If no direct path provided, try to get the last executed path
+        if not path or path.strip() == "":
+            last_path = OpenPathNode.get_last_executed_path()
+            if last_path:
+                path = last_path
+            else:
+                return web.json_response({
+                    "success": False,
+                    "error": "No path available. Please execute the workflow first (Queue Prompt) or enter a path manually."
+                })
 
-        success = OpenPathNode.open_file_explorer(path)
+        success = OpenPathNode.open_file_explorer(path.strip())
 
         if success:
             return web.json_response({"success": True, "message": f"Opened path: {path}"})

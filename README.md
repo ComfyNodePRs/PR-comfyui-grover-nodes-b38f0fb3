@@ -14,8 +14,20 @@ A custom ComfyUI node that provides an easy way to open file and folder paths in
 ### Usage
 
 1. Add the "📁 Open Path" node to your workflow
-2. Enter a file or folder path in the text input field
-3. Click the "📁 Open Path" button to open the location in your system's file explorer
+2. **For manual paths**: Enter a file or folder path in the text input field
+3. **For dynamic paths**: Connect any node that outputs a string path to the "path" input
+4. **For dynamic paths**: Execute the workflow first (click "Queue Prompt") to compute the path values
+5. Click the "📁 Open Path" button to open the location in your system's file explorer
+
+### Important Note for Dynamic Paths
+
+When using **connected inputs** (like from Save Image, Load Image, or text processing nodes), you must **execute the workflow first** before the Open Path button will work. This is because dynamic paths are only computed during execution.
+
+**Workflow for dynamic paths:**
+1. Connect your path-generating node → Open Path node
+2. Click "Queue Prompt" to execute the workflow
+3. After execution completes, click "📁 Open Path" button
+4. The computed path will be opened in your file explorer
 
 ### Supported Path Types
 
