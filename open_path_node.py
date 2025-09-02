@@ -15,14 +15,15 @@ class OpenPathNode:
     @classmethod
     def INPUT_TYPES(cls):
         return {
-            "required": {
+            "required": {},
+            "optional": {
                 "path": ("STRING", {
                     "default": "",
                     "multiline": False,
-                    "placeholder": "Enter file or folder path..."
+                    "placeholder": "Enter file or folder path...",
+                    "forceInput": False  # Allows both connection and manual input
                 }),
             },
-            "optional": {},
         }
 
     RETURN_TYPES = ("STRING",)
@@ -31,9 +32,12 @@ class OpenPathNode:
     CATEGORY = "Grover/System"
     OUTPUT_NODE = True
 
-    def open_path(self, path):
+    def open_path(self, path=""):
         """Process the path and return it (the button action is handled on the frontend)"""
-        return (path,)
+        # Ensure we have a valid string path
+        if path is None:
+            path = ""
+        return (str(path),)
 
     @staticmethod
     def open_file_explorer(path):
